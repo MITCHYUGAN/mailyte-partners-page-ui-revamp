@@ -1,0 +1,6 @@
+{
+  "name": "Mailyte Partners — Reseller & Referral Portal",
+  "description": "Wholesale email infrastructure partner portal and referral program for agencies, MSPs, and developers across Nigeria and Africa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
