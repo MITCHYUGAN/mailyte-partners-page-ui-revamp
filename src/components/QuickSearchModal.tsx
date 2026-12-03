@@ -2,12 +2,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Search, X, ArrowRight } from 'lucide-react';
 import { ALL_PRICES, SETUP_GUIDES, formatNaira, GuideDoc } from '../data/partnerData';
 
+import { PartnerTab } from './DashboardShell';
+
 interface QuickSearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenPrices: () => void;
   onOpenGuide: (id: GuideDoc['id']) => void;
-  onNavigateTab: (tab: 'overview' | 'referrals' | 'profile') => void;
+  onNavigateTab: (tab: PartnerTab) => void;
 }
 
 export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
@@ -44,7 +46,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
     const q = query.trim().toLowerCase();
     if (!q) return SETUP_GUIDES;
     return SETUP_GUIDES.filter(
-      (g) => g.title.toLowerCase().includes(q) || g.summary.toLowerCase().includes(q)
+      (g) => g.drawerTitle.toLowerCase().includes(q) || g.intro.toLowerCase().includes(q)
     );
   }, [query]);
 
@@ -92,9 +94,42 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                   onNavigateTab('overview');
                   onClose();
                 }}
-                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F5FF]"
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F3FB]"
               >
-                <span>Partners · Overview &amp; Reseller Application</span>
+                <span>Partners · Overview</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#6B7280]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigateTab('apply');
+                  onClose();
+                }}
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F3FB]"
+              >
+                <span>Partners · Apply to resell</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#6B7280]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigateTab('customers');
+                  onClose();
+                }}
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F3FB]"
+              >
+                <span>Partners · Customers &amp; Domains</span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#6B7280]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onNavigateTab('wallet');
+                  onClose();
+                }}
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F3FB]"
+              >
+                <span>Partners · Naira Wallet &amp; Top-up</span>
                 <ArrowRight className="h-3.5 w-3.5 text-[#6B7280]" />
               </button>
               <button
@@ -103,7 +138,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                   onNavigateTab('referrals');
                   onClose();
                 }}
-                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F5FF]"
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F3FB]"
               >
                 <span>Partners · Referrals &amp; Bank Payouts</span>
                 <ArrowRight className="h-3.5 w-3.5 text-[#6B7280]" />
@@ -114,7 +149,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                   onClose();
                   onOpenPrices();
                 }}
-                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F5FF]"
+                className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F3FB]"
               >
                 <span>View all 165 wholesale prices (30% off)</span>
                 <ArrowRight className="h-3.5 w-3.5 text-[#6B7280]" />
@@ -134,10 +169,10 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                       onClose();
                       onOpenGuide(guide.id);
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F5FF]"
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm text-[#111827] hover:bg-[#F4F3FB]"
                   >
-                    <span className="truncate">{guide.title}</span>
-                    <span className="ml-2 shrink-0 text-xs text-[#6B7280]">{guide.readTime}</span>
+                    <span className="truncate">{guide.drawerTitle}</span>
+                    <span className="ml-2 shrink-0 text-xs text-[#6B7280]">Guide</span>
                   </button>
                 ))}
               </div>
@@ -156,7 +191,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                       onClose();
                       onOpenPrices();
                     }}
-                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm hover:bg-[#F4F5FF]"
+                    className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-sm hover:bg-[#F4F3FB]"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium text-[#111827]">{item.name}</p>
@@ -164,7 +199,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                         {item.category} · {item.unitLabel}
                       </p>
                     </div>
-                    <span className="ml-3 shrink-0 font-mono text-xs font-semibold text-[#4F46E5] tabular-nums">
+                    <span className="ml-3 shrink-0 text-xs font-semibold text-[#3830a3] tabular-nums">
                       {formatNaira(item.partnerPrice)}
                     </span>
                   </button>

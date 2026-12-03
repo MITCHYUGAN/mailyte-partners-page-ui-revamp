@@ -96,14 +96,14 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close all prices drawer"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F8F9FB] hover:text-[#111827] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3830a3]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Search & Category Controls */}
-        <div className="border-b border-[#E5E7EB] bg-[#F8F9FB] px-6 py-4 space-y-3">
+        <div className="border-b border-[#E5E7EB] bg-[#F9FAFB] px-6 py-4 space-y-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]" />
             <input
@@ -111,7 +111,7 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search plans, email volumes, or tiers..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-white py-2 pl-9 pr-9 text-sm text-[#111827] placeholder:text-[#6B7280] focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15"
+              className="w-full rounded-lg border border-[#E5E7EB] bg-white py-2 pl-9 pr-9 text-sm text-[#111827] placeholder:text-[#6B7280] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
             />
             {searchQuery && (
               <button
@@ -124,7 +124,7 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 rounded-lg bg-[#E5E7EB]/60 p-1">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white p-1">
             {categories.map((cat) => {
               const active = activeCategory === cat;
               return (
@@ -134,7 +134,7 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
                   onClick={() => setActiveCategory(cat)}
                   className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                     active
-                      ? 'bg-white text-[#111827] shadow-xs'
+                      ? 'bg-[#F4F3FB] text-[#3830a3] font-semibold'
                       : 'text-[#4B5563] hover:text-[#111827]'
                   }`}
                 >
@@ -166,7 +166,7 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
                   setSearchQuery('');
                   setActiveCategory('All');
                 }}
-                className="mt-4 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F8F9FB]"
+                className="mt-4 rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]"
               >
                 Reset filters
               </button>
@@ -178,7 +178,16 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
               return (
                 <div key={category} className="mb-6 last:mb-2">
                   <div className="sticky top-0 z-10 flex items-center justify-between bg-white/95 py-2.5 backdrop-blur-xs border-b border-[#E5E7EB]">
-                    <span className="text-xs font-semibold text-[#4338CA]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827]">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          category === 'Mailboxes'
+                            ? 'bg-[#3830a3]'
+                            : category === 'Sending'
+                            ? 'bg-[#2563EB]'
+                            : 'bg-[#DC2626]'
+                        }`}
+                      />
                       {category} · {items.length} plans
                     </span>
                     {onApplyWithCategory && (
@@ -188,7 +197,7 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
                           onApplyWithCategory(category);
                           onClose();
                         }}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#4F46E5] hover:text-[#4338CA]"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#3830a3] hover:text-[#2E278B]"
                       >
                         Add {category.toLowerCase()} to application
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -199,16 +208,16 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
                     {items.map((item) => (
                       <div
                         key={item.id}
-                        className="grid grid-cols-12 items-center gap-2 py-2.5 text-sm hover:bg-[#F8F9FB] -mx-2 px-2 rounded-md transition-colors"
+                        className="grid grid-cols-12 items-center gap-2 py-2.5 text-sm hover:bg-[#F9FAFB] -mx-2 px-2 rounded-md transition-colors"
                       >
                         <div className="col-span-6 min-w-0">
                           <p className="truncate font-medium text-[#111827]">{item.name}</p>
                           <p className="truncate text-xs text-[#6B7280]">{item.unitLabel}</p>
                         </div>
-                        <div className="col-span-3 text-right font-mono text-xs text-[#6B7280] tabular-nums">
+                        <div className="col-span-3 text-right text-xs text-[#6B7280] tabular-nums">
                           {formatNaira(item.listPrice)}
                         </div>
-                        <div className="col-span-3 text-right font-mono text-sm font-semibold text-[#111827] tabular-nums">
+                        <div className="col-span-3 text-right text-sm font-semibold text-[#111827] tabular-nums">
                           {formatNaira(item.partnerPrice)}
                         </div>
                       </div>
@@ -221,14 +230,14 @@ export const AllPricesDrawer: React.FC<AllPricesDrawerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#F8F9FB] px-6 py-4">
+        <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#F9FAFB] px-6 py-4">
           <p className="text-xs text-[#4B5563]">
             Showing {filteredPrices.length} of {ALL_PRICES.length} wholesale prices · Charged only on active seats/plans
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 whitespace-nowrap rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-medium text-white hover:bg-[#4338CA] transition-colors"
+            className="shrink-0 whitespace-nowrap rounded-lg bg-[#3830a3] px-4 py-2 text-xs font-medium text-white hover:bg-[#2E278B] transition-colors"
           >
             Done
           </button>

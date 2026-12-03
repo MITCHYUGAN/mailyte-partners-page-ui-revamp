@@ -103,7 +103,7 @@ function buildAllPrices(): PriceItem[] {
     });
   });
 
-  // 84 Sending plans (anchored directly to Mailyte's Pro & Scale sending tiers + retention/IP options)
+  // 84 Sending plans
   const coreSendingPlans: Array<{ name: string; unitLabel: string; partnerPrice: number }> = [
     { name: 'Pro 25k', unitLabel: '25,000 emails / mo', partnerPrice: 3185 },
     { name: 'Pro 50k', unitLabel: '50,000 emails / mo', partnerPrice: 6370 },
@@ -130,7 +130,6 @@ function buildAllPrices(): PriceItem[] {
     });
   });
 
-  // 72 additional Sending volume, retention, dedicated IP & multi-region SKU combinations (12 + 72 = 84)
   const sendingVolumes = [
     { label: '10k', desc: '10,000 emails / mo', base: 1400 },
     { label: '75k', desc: '75,000 emails / mo', base: 9555 },
@@ -169,7 +168,7 @@ function buildAllPrices(): PriceItem[] {
     });
   });
 
-  // 65 Marketing plans (anchored at ₦2,030 / 1,000 emails / mo)
+  // 65 Marketing plans
   const marketingCore: Array<{ name: string; unitLabel: string; partnerPrice: number }> = [
     { name: 'Marketing 1k', unitLabel: '1,000 emails / mo', partnerPrice: 2030 },
     { name: 'Marketing 2.5k', unitLabel: '2,500 emails / mo', partnerPrice: 4550 },
@@ -233,180 +232,375 @@ export const ALL_PRICES: PriceItem[] = buildAllPrices(); // 16 + 84 + 65 = 165 p
 
 export interface GuideDoc {
   id: 'domain-dns' | 'wallet-billing' | 'api-webhooks';
-  title: string;
-  readTime: string;
-  summary: string;
-  steps: Array<{ heading: string; detail: string; code?: string }>;
+  drawerTitle: string;
+  drawerSubtitle: string;
+  intro: string;
+  steps: Array<{ heading: string; detail: string }>;
+  highlightsTitle: string;
+  highlights: Array<{ label: string; detail: string }>;
+  primaryActionLabel: string;
+  secondaryActionLabel?: string;
 }
 
 export const SETUP_GUIDES: GuideDoc[] = [
   {
     id: 'domain-dns',
-    title: 'Guide: Domain & DNS setup for clients',
-    readTime: '3 min read',
-    summary:
-      'Authenticate each client domain cleanly using SPF, DKIM, and MX records so client mail lands in the primary inbox.',
+    drawerTitle: 'Set up a client domain',
+    drawerSubtitle: 'A practical overview for setting up this part of your partner workflow.',
+    intro:
+      'A client can use addresses on their own domain once its mail records point to Mailyte. Mailyte generates the records; you publish them with the client’s DNS host and verify them.',
     steps: [
       {
-        heading: '1. Add the client domain from Partners → Overview',
+        heading: '1. Add the client’s domain',
         detail:
-          'Create a client workspace and enter their domain (for example, clientcompany.com). Mailyte isolates logs, mailboxes, and sending reputation per domain.',
+          'Open Domains, choose Add Domain, and enter the domain exactly as owned—for example, example.com, not www.example.com or an email address.',
       },
       {
-        heading: '2. Publish DNS records at your client’s registrar',
+        heading: '2. Copy the records into DNS',
         detail:
-          'Copy the generated MX, SPF, and DKIM TXT records into Cloudflare, Namecheap, Whogohost, or Qservers. Propagation usually completes in 5–15 minutes.',
-        code: 'TXT  @     "v=spf1 include:spf.mailyte.com ~all"\nTXT  dkim1._domainkey  "v=DKIM1; k=rsa; p=MIIBIjANBgkqh..."\nMX   @     10 mx1.mailyte.com',
+          'Open the new domain’s DNS Records tab. Copy each record’s type, name, and value into the client’s registrar or DNS host. For MX, copy the priority too; use the copy controls rather than retyping long values.',
       },
       {
-        heading: '3. Provision mailboxes & verify live delivery',
+        heading: '3. Verify, then create mailboxes',
         detail:
-          'Once DNS status turns green, create mailboxes or generate a client SMTP/API key and send a test message directly from the dashboard.',
+          'Save the DNS changes, return to Mailyte, and press Verify. Records can take minutes—and sometimes up to an hour—to appear everywhere. Once the domain is Active, you can create its mailboxes.',
       },
     ],
+    highlightsTitle: 'What each record does',
+    highlights: [
+      { label: 'MX', detail: 'Routes incoming mail to Mailyte.' },
+      { label: 'SPF', detail: 'Lists the services allowed to send mail for the domain.' },
+      { label: 'DKIM', detail: 'Cryptographically signs outgoing email for inbox trust.' },
+      { label: 'DMARC', detail: 'Tells receiving servers how to handle unverified mail.' },
+    ],
+    primaryActionLabel: 'Read the domain guide',
   },
   {
     id: 'wallet-billing',
-    title: 'Guide: How wallet top-ups & billing work',
-    readTime: '2 min read',
-    summary:
-      'Fund your Naira wholesale wallet at your own pace with no monthly minimum—renewals are deducted automatically on the 1st.',
+    drawerTitle: 'Partner wallet & renewals',
+    drawerSubtitle: 'A practical overview for setting up this part of your partner workflow.',
+    intro:
+      'The partner wallet pays Mailyte for your active customer plans at your wholesale rates. Your customers pay you separately, on the prices and schedule you choose.',
     steps: [
       {
-        heading: '1. Top up in Naira via bank transfer or card',
+        heading: '1. Top up the wallet',
         detail:
-          'Add funds anytime in Naira from Billing → Wallet using instant Nigerian virtual account transfer or card checkout. There is zero minimum monthly commitment.',
+          'Open the partner Wallet and add funds by the available payment method. The page shows the current minimum top-up for your account before you start.',
       },
       {
-        heading: '2. Prorated mid-month client additions',
+        heading: '2. Mailyte renews active plans',
         detail:
-          'When you add 10 mailboxes for a new client on the 15th, your wallet is only charged for the remaining days of the month at your 30% wholesale discount.',
+          'Customer subscriptions renew from your wallet on the 1st of the month. The Wallet page shows your balance, estimated monthly run-rate, and the next renewal date.',
       },
       {
-        heading: '3. Automated 1st-of-month renewal',
+        heading: '3. Keep an eye on the balance',
         detail:
-          'Active client mailboxes and sending plans renew automatically from your wallet on the 1st of each month, while you invoice clients on your own schedule and terms.',
+          'If the wallet is short, Mailyte tries your saved card or sends a payment link. At zero balance, customers have a 7-day grace period. Top up in time to keep their service running.',
       },
     ],
+    highlightsTitle: 'What you can check in Wallet',
+    highlights: [
+      { label: 'Balance', detail: 'Funds currently available for customer renewals.' },
+      { label: 'Run-rate', detail: 'A monthly estimate based on active customer plans.' },
+      { label: 'Next renewal', detail: 'Automatic monthly pull scheduled on the 1st.' },
+      { label: 'Grace window', detail: '7-day buffer if a top-up is delayed.' },
+    ],
+    primaryActionLabel: 'Open partner wallet',
   },
   {
     id: 'api-webhooks',
-    title: 'Docs: Provisioning via API & webhooks',
-    readTime: '4 min read',
-    summary:
-      'Automate client onboarding, mailbox creation, and suspension directly from your agency portal, WHMCS, or custom SaaS billing flow.',
+    drawerTitle: 'Connect your systems',
+    drawerSubtitle: 'A practical overview for setting up this part of your partner workflow.',
+    intro:
+      'Use an API key when your software needs to call Mailyte. Use webhooks when your system needs to hear about supported events—such as a message being delivered or bounced.',
     steps: [
       {
-        heading: '1. Authenticate with your Partner API key',
+        heading: '1. Create a key for one integration',
         detail:
-          'Generate a scoped partner token under Developer → API Keys to manage sub-workspaces and wholesale allocations programmatically.',
-        code: 'POST https://api.mailyte.com/v1/partner/workspaces\nAuthorization: Bearer mly_partner_live_9f8a...\nContent-Type: application/json\n\n{\n  "company": "Kora Health Ltd",\n  "domain": "korahealth.africa",\n  "mailbox_plan": "standard_mailbox",\n  "seats": 12\n}',
+          'In Developer → API Keys, give the key a recognizable name and only the scopes the integration needs. You can also set an expiry and restrict the IP addresses it can be used from.',
       },
       {
-        heading: '2. Listen for DNS & renewal webhooks',
+        heading: '2. Store the secret safely',
         detail:
-          'Subscribe to workspace.dns_verified and wallet.renewal_processed events so your own billing system stays synchronized with Mailyte.',
+          'Copy the key when it is created; it is shown only once. Keep it in a secret manager or environment variable, not committed code. Use separate keys so one integration can be rotated without interrupting others.',
+      },
+      {
+        heading: '3. Subscribe to the events you use',
+        detail:
+          'In Developer → Webhooks, add an HTTPS endpoint and select only the events your application handles. Events cover email delivery and contact checks; webhooks are not a separate partner billing or renewal feed.',
+      },
+      {
+        heading: '4. Make your handler resilient',
+        detail:
+          'Webhook delivery is retried after failures, and repeated events can occur. Return a success response quickly, process work asynchronously, and make handling idempotent. Sustained failures can disable an endpoint.',
       },
     ],
+    highlightsTitle: 'Integration checklist',
+    highlights: [
+      { label: 'Scoped keys', detail: 'Limit permissions per app or client flow.' },
+      { label: 'Idempotency', detail: 'Safely ignore duplicate webhook deliveries.' },
+    ],
+    primaryActionLabel: 'Read API key guide',
+    secondaryActionLabel: 'Read webhook guide',
   },
 ];
 
-export interface DeliveryArchetype {
+export interface PartnerStoryRole {
   id: 'agency' | 'msp' | 'developer';
   label: string;
-  headline: string;
-  description: string;
-  sampleClients: Array<{
-    domain: string;
-    service: string;
-    wholesale: number;
-    clientBilled: number;
-  }>;
+  personaSubtitle: string;
+  before: string;
+  during: string;
+  after: string;
+  exampleClient: string;
+  examplePlan: string;
+  clientPays: number;
+  wholesaleCost: number;
+  monthlyProfit: number;
+  annualSpread: number;
+  simulatorPreset: {
+    clients: number;
+    mailboxesPerClient: number;
+    markupPct: number;
+  };
 }
 
-export const DELIVERY_ARCHETYPES: DeliveryArchetype[] = [
+export const PARTNER_STORIES: PartnerStoryRole[] = [
   {
     id: 'agency',
-    label: 'Web Agency',
-    headline: 'Bundle business email into website retainers',
-    description:
-      'Add client domains like clientcompany.com, provision 5–20 mailboxes in two minutes, and include email inside your monthly site care plan.',
-    sampleClients: [
-      {
-        domain: 'clientcompany.com',
-        service: '10 Standard mailboxes',
-        wholesale: 7140,
-        clientBilled: 12000,
-      },
-      {
-        domain: 'lagosstudio.ng',
-        service: '6 Standard mailboxes + Marketing 1k',
-        wholesale: 6314,
-        clientBilled: 10500,
-      },
-      {
-        domain: 'tundecapital.com',
-        service: '15 Pro mailboxes',
-        wholesale: 25200,
-        clientBilled: 37500,
-      },
-    ],
+    label: 'Web agency',
+    personaSubtitle: 'Turn one-off website launches into monthly Naira retainers.',
+    before: 'You finish a client site and tell them to buy business email elsewhere—losing recurring revenue at handover.',
+    during: 'Add their domain in Mailyte, publish DNS once, and provision 10 Standard mailboxes at ₦714 each.',
+    after: 'Bundle email into your monthly care plan and keep every Naira above wholesale cost.',
+    exampleClient: 'adebayo-law.com',
+    examplePlan: '10 Standard mailboxes',
+    clientPays: 10200,
+    wholesaleCost: 7140,
+    monthlyProfit: 3060,
+    annualSpread: 36720,
+    simulatorPreset: {
+      clients: 1,
+      mailboxesPerClient: 10,
+      markupPct: 42.9,
+    },
   },
   {
     id: 'msp',
     label: 'Managed IT / MSP',
-    headline: 'Centralize Naira billing for SME client fleets',
-    description:
-      'Manage DNS, SPF/DKIM, and user seats across dozens of Nigerian and African businesses from one wallet while issuing one local Naira invoice.',
-    sampleClients: [
-      {
-        domain: 'korahealth.africa',
-        service: '25 Standard mailboxes + Pro 25k',
-        wholesale: 21035,
-        clientBilled: 32500,
-      },
-      {
-        domain: 'mainlandlogistics.ng',
-        service: '40 Standard mailboxes',
-        wholesale: 28560,
-        clientBilled: 44000,
-      },
-      {
-        domain: 'crestlaw.com.ng',
-        service: '12 Pro mailboxes',
-        wholesale: 20160,
-        clientBilled: 30000,
-      },
-    ],
+    personaSubtitle: 'Consolidate scattered SME mailboxes under one Naira wallet.',
+    before: 'Five SME clients juggle failed USD cards and separate hosts while calling you whenever mail breaks.',
+    during: 'Move all 50 seats into one Mailyte partner wallet that renews automatically on the 1st.',
+    after: 'You manage every domain from one screen, bill in Naira, and earn steady monthly spread.',
+    exampleClient: '5 SME client domains',
+    examplePlan: '50 Standard mailboxes',
+    clientPays: 51000,
+    wholesaleCost: 35700,
+    monthlyProfit: 15300,
+    annualSpread: 183600,
+    simulatorPreset: {
+      clients: 5,
+      mailboxesPerClient: 10,
+      markupPct: 42.9,
+    },
   },
   {
     id: 'developer',
     label: 'SaaS / Developer',
-    headline: 'Provision sending & inboxes from your own app',
-    description:
-      'Trigger workspace creation via API when a customer upgrades in your product, pay 30% wholesale in Naira, and mark up your plan tier.',
-    sampleClients: [
-      {
-        domain: 'paygrid.africa',
-        service: 'Pro 100k transactional sending',
-        wholesale: 12775,
-        clientBilled: 22000,
-      },
-      {
-        domain: 'shopkobo.ng',
-        service: 'Pro 50k + 5 Shared mailboxes',
-        wholesale: 8155,
-        clientBilled: 14000,
-      },
-      {
-        domain: 'sendstack.io',
-        service: 'Scale 250k + Dedicated IP',
-        wholesale: 52990,
-        clientBilled: 80000,
-      },
-    ],
+    personaSubtitle: 'Package transactional alerts and team email right inside your app.',
+    before: 'Each client app relies on separate SMTP accounts and unpredictable FX billing as volume scales.',
+    during: 'Provision client domains via API and fund Sending + Mailboxes from your 30%-off Naira wallet.',
+    after: 'Include reliable OTPs, receipts, and custom-domain mail in your plan tier and keep the margin.',
+    exampleClient: 'mail.paygrid.africa',
+    examplePlan: 'Pro 100k Sending API',
+    clientPays: 18250,
+    wholesaleCost: 12775,
+    monthlyProfit: 5475,
+    annualSpread: 65700,
+    simulatorPreset: {
+      clients: 3,
+      mailboxesPerClient: 10,
+      markupPct: 42.9,
+    },
   },
 ];
+
+export interface CustomerServicePlan {
+  product: PriceCategory;
+  planName: string;
+  unitPrice: number;
+  quantity: number; // mailbox count for Mailboxes, 1 for Sending/Marketing
+}
+
+export interface DnsRecordEntry {
+  id: string;
+  group: 'Receiving' | 'Sending' | 'Protection' | 'Mail apps';
+  type: 'TXT' | 'MX' | 'CNAME' | 'SRV';
+  priority?: string;
+  host: string;
+  value: string;
+  verified: boolean;
+}
+
+export interface CustomerDomain {
+  domain: string;
+  ownershipVerified: boolean;
+  records: DnsRecordEntry[];
+}
+
+export interface CustomerMailbox {
+  address: string;
+  displayName: string;
+  status: 'Active' | 'Verifying' | 'Test' | 'Pending';
+  createdAt: string;
+}
+
+export interface PartnerCustomer {
+  id: string;
+  name: string;
+  services: CustomerServicePlan[];
+  domains: CustomerDomain[];
+  mailboxes: CustomerMailbox[];
+  reference: string;
+  status: 'Running' | 'Test' | 'Suspended';
+  startedDate: string;
+  nextRenewal: string;
+}
+
+export function buildMailyteDnsRecords(
+  domain: string,
+  allVerified = false
+): DnsRecordEntry[] {
+  return [
+    {
+      id: `${domain}-dkim`,
+      group: 'Sending',
+      type: 'TXT',
+      host: `mailyte1._domainkey.${domain}`,
+      value:
+        'v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8xFpWhNf2IRWOzietLji+h32pHUj6Q5rxrXS2nRrDRDITL1i0Cv6P+vgezLVfCduzfHDeABGdILxGUKak4G5APzPGAFPzPlagqENcE8uv2BzRv5Xamls3A14Zydo3i7alODxJPTLXIFzgcNgW9RGArCkInXbiz+KxgmfbV9i4eCkEBwAnAdiOrDaDdkpBIMDD5iz3j83eoCMcNfxp0GKYqpHnhlMei43gvOTRAq9rcshCut+5FWDKamYOaw8NuiUurF2RQx1lib2zZEducXiG0zGSzuUau82/NV079i4KSoedqUUq3Jw1FS7QgT1ZzwIDAQAB',
+      verified: allVerified,
+    },
+    {
+      id: `${domain}-spf`,
+      group: 'Sending',
+      type: 'TXT',
+      host: domain,
+      value: 'v=spf1 include:spf.mail.mailyte.com ~all',
+      verified: allVerified,
+    },
+    {
+      id: `${domain}-mx`,
+      group: 'Receiving',
+      type: 'MX',
+      priority: '10',
+      host: domain,
+      value: 'mail.mailyte.com',
+      verified: allVerified,
+    },
+    {
+      id: `${domain}-autodiscover`,
+      group: 'Mail apps',
+      type: 'CNAME',
+      host: `autodiscover.${domain}`,
+      value: 'mail.mailyte.com',
+      verified: allVerified,
+    },
+    {
+      id: `${domain}-autoconfig`,
+      group: 'Mail apps',
+      type: 'CNAME',
+      host: `autoconfig.${domain}`,
+      value: 'mail.mailyte.com',
+      verified: allVerified,
+    },
+    {
+      id: `${domain}-dmarc`,
+      group: 'Protection',
+      type: 'TXT',
+      host: `_dmarc.${domain}`,
+      value: `v=DMARC1; p=quarantine; rua=mailto:dmarc@${domain},mailto:dmarc-reports@mailyte.com; ruf=mailto:dmarc@${domain}; sp=quarantine; adkim=r; aspf=r;`,
+      verified: allVerified,
+    },
+    {
+      id: `${domain}-srv`,
+      group: 'Protection',
+      type: 'SRV',
+      priority: '0',
+      host: `_autodiscover._tcp.${domain}`,
+      value: '0 1 443 mail.mailyte.com',
+      verified: allVerified,
+    },
+  ];
+}
+
+export function getCustomerMonthlyCost(customer: PartnerCustomer): number {
+  return customer.services.reduce(
+    (sum, s) => sum + s.unitPrice * s.quantity,
+    0
+  );
+}
+
+export function getCustomerMailboxQuota(customer: PartnerCustomer): number {
+  const mb = customer.services.find((s) => s.product === 'Mailboxes');
+  return mb ? mb.quantity : 0;
+}
+
+export function getDomainSummary(dom: CustomerDomain): {
+  verifiedCount: number;
+  totalCount: number;
+  allVerified: boolean;
+  missingGroups: string[];
+} {
+  const verifiedCount = dom.records.filter((r) => r.verified).length;
+  const totalCount = dom.records.length;
+  const missingGroups = Array.from(
+    new Set(
+      dom.records
+        .filter((r) => !r.verified)
+        .map((r) => r.group)
+    )
+  );
+  return {
+    verifiedCount,
+    totalCount,
+    allVerified: verifiedCount === totalCount,
+    missingGroups,
+  };
+}
+
+export interface WalletTransaction {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  balanceAfter: number;
+  type: 'topup' | 'charge';
+}
+
+export const RESELLER_SELECTABLE_PLANS: Record<
+  PriceCategory,
+  Array<{ name: string; unitPrice: number; unitHint: string }>
+> = {
+  Mailboxes: [
+    { name: 'Shared mailbox (Standard)', unitPrice: 357, unitHint: 'per mailbox / mo' },
+    { name: 'Standard mailbox', unitPrice: 714, unitHint: 'per mailbox / mo' },
+    { name: 'Shared mailbox (Pro)', unitPrice: 840, unitHint: 'per mailbox / mo' },
+    { name: 'Pro mailbox', unitPrice: 1680, unitHint: 'per mailbox / mo' },
+  ],
+  Sending: [
+    { name: 'Pro 25k', unitPrice: 3185, unitHint: '25,000 emails / mo' },
+    { name: 'Pro 50k', unitPrice: 6370, unitHint: '50,000 emails / mo' },
+    { name: 'Pro 100k', unitPrice: 12775, unitHint: '100,000 emails / mo' },
+    { name: 'Pro 250k', unitPrice: 31990, unitHint: '250,000 emails / mo' },
+  ],
+  Marketing: [
+    { name: 'Marketing 1k', unitPrice: 2030, unitHint: '1,000 emails / mo' },
+    { name: 'Marketing 2.5k', unitPrice: 4550, unitHint: '2,500 emails / mo' },
+    { name: 'Marketing 5k', unitPrice: 8400, unitHint: '5,000 emails / mo' },
+    { name: 'Marketing 10k', unitPrice: 15400, unitHint: '10,000 emails / mo' },
+  ],
+};
 
 export const COUNTRIES = [
   'Nigeria',

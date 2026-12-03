@@ -50,7 +50,7 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Referrals</h1>
-          <p className="mt-1 text-sm text-[#4B5563]">
+          <p className="mt-1 text-sm text-[#6B7280]">
             {previewActiveState
               ? '2 referred workspaces active · Next payout settles on the 1st.'
               : 'Nobody has used your link yet. Share it to start earning.'}
@@ -61,14 +61,14 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
           <button
             type="button"
             onClick={() => setPreviewActiveState((prev) => !prev)}
-            className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#4B5563] hover:bg-[#F8F9FB] hover:text-[#111827] transition-colors whitespace-nowrap"
+            className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#111827] transition-colors whitespace-nowrap"
           >
             {previewActiveState ? 'Show empty state' : 'Preview active referrals'}
           </button>
           <button
             type="button"
             onClick={onBackToOverview}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F8F9FB] transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F9FAFB] transition-colors whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5 text-[#6B7280]" />
             Wholesale Overview
@@ -77,16 +77,19 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
       </div>
 
       {/* Your Referral Link Box */}
-      <section className="rounded-xl border border-[#E0E7FF] bg-[#F4F5FF] p-6">
+      <section
+        data-tour="referrals-section"
+        className="rounded-xl border border-[#E5E7EB] bg-white p-6"
+      >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0 flex-1 space-y-1.5">
-            <p className="text-xs font-semibold text-[#4338CA]">Your referral link</p>
-            <div className="flex items-center rounded-lg border border-[#E0E7FF] bg-white px-3.5 py-2.5">
+            <p className="text-xs font-semibold text-[#111827]">Your referral link</p>
+            <div className="flex items-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5">
               <code className="truncate font-mono text-sm font-medium text-[#111827]">
                 {REFERRAL_LINK}
               </code>
             </div>
-            <p className="text-xs text-[#4B5563]">
+            <p className="text-xs text-[#6B7280]">
               Earn on every customer it brings. No approval.
             </p>
           </div>
@@ -95,7 +98,7 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4338CA] transition-colors whitespace-nowrap sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#3830a3] px-5 py-2.5 text-[15px] font-medium text-white hover:bg-[#2E278B] transition-colors whitespace-nowrap sm:w-auto"
             >
               {copied ? (
                 <>
@@ -138,8 +141,8 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
                 <span
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
                     idx === 0
-                      ? 'bg-[#4F46E5] text-white'
-                      : 'border border-[#E5E7EB] bg-[#F8F9FB] text-[#4B5563]'
+                      ? 'bg-[#3830a3] text-white'
+                      : 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]'
                   }`}
                 >
                   {item.step}
@@ -147,7 +150,7 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
                 <div className="hidden h-px flex-1 bg-[#E5E7EB] md:block" />
               </div>
               <h2 className="mt-3 text-sm font-semibold text-[#111827]">{item.title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#4B5563]">{item.desc}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">{item.desc}</p>
             </div>
           ))}
         </div>
@@ -160,13 +163,13 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
             <p className="text-xs font-medium text-[#6B7280]">Paid to</p>
             {bankAccount ? (
               <div className="flex items-center gap-2.5">
-                <Building2 className="h-4 w-4 shrink-0 text-[#4F46E5]" />
+                <Building2 className="h-4 w-4 shrink-0 text-[#3830a3]" />
                 <p className="text-sm font-semibold text-[#111827]">
                   {bankAccount.bankName}{' '}
                   <span className="font-mono font-medium text-[#4B5563] tabular-nums">
                     · {bankAccount.accountNumber}
                   </span>{' '}
-                  <span className="font-normal text-[#4B5563]">({bankAccount.accountName})</span>
+                  <span className="font-normal text-[#6B7280]">({bankAccount.accountName})</span>
                 </p>
               </div>
             ) : (
@@ -177,14 +180,14 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
           <button
             type="button"
             onClick={onOpenBankModal}
-            className="self-start sm:self-auto rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#4F46E5] hover:border-[#C7D2FE] hover:bg-[#F4F5FF] transition-colors whitespace-nowrap"
+            className="self-start sm:self-auto rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#3830a3] hover:bg-[#F9FAFB] transition-colors whitespace-nowrap"
           >
             {bankAccount ? 'Change bank' : 'Add'}
           </button>
         </div>
       </section>
 
-      {/* Optional Demo Preview of Populated Referral Earnings */}
+      {/* Optional Demo Preview */}
       {previewActiveState && (
         <section className="rounded-xl border border-[#E5E7EB] bg-white p-6">
           <div className="flex flex-col gap-2 border-b border-[#E5E7EB] pb-4 sm:flex-row sm:items-center sm:justify-between">
@@ -196,7 +199,8 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
                 Available for payout on the 1st: {formatNaira(6081)}
               </p>
             </div>
-            <span className="inline-flex items-center self-start rounded-md bg-[#ECFDF5] px-2.5 py-1 font-mono text-xs font-semibold text-[#059669] tabular-nums">
+            <span className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[#059669] tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#059669]" />
               +{formatNaira(6081)} / mo recurring
             </span>
           </div>
@@ -215,14 +219,14 @@ export const ReferralsView: React.FC<ReferralsViewProps> = ({
               </thead>
               <tbody className="divide-y divide-[#F3F4F6]">
                 {SAMPLE_REFERRALS.map((row) => (
-                  <tr key={row.workspace} className="hover:bg-[#F8F9FB]">
+                  <tr key={row.workspace} className="hover:bg-[#F9FAFB]">
                     <td className="py-3 pr-4 font-medium text-[#111827]">{row.workspace}</td>
                     <td className="py-3 px-4 text-[#4B5563]">{row.plan}</td>
                     <td className="py-3 px-4 text-[#6B7280] tabular-nums">{row.joined}</td>
-                    <td className="py-3 px-4 text-right font-mono text-[#4B5563] tabular-nums">
+                    <td className="py-3 px-4 text-right text-[#4B5563] tabular-nums">
                       {formatNaira(row.monthlySpend)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-semibold text-[#059669] tabular-nums">
+                    <td className="py-3 px-4 text-right font-semibold text-[#059669] tabular-nums">
                       {formatNaira(row.commission)}
                     </td>
                     <td className="py-3 pl-4 text-right text-[#374151]">{row.status}</td>

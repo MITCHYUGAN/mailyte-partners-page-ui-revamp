@@ -34,7 +34,7 @@ export const PartnerTermsModal: React.FC<PartnerTermsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close partner terms"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F8F9FB]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F9FAFB]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -63,11 +63,11 @@ export const PartnerTermsModal: React.FC<PartnerTermsModalProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-[#E5E7EB] bg-[#F8F9FB] px-6 py-4">
+        <div className="flex items-center justify-end gap-2.5 border-t border-[#E5E7EB] bg-[#F9FAFB] px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F8F9FB]"
+            className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB]"
           >
             Close
           </button>
@@ -77,7 +77,7 @@ export const PartnerTermsModal: React.FC<PartnerTermsModalProps> = ({
               onAccept();
               onClose();
             }}
-            className="rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-medium text-white hover:bg-[#4338CA]"
+            className="rounded-lg bg-[#3830a3] px-4 py-2 text-xs font-medium text-white hover:bg-[#2E278B]"
           >
             Agree &amp; close
           </button>

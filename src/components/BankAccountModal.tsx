@@ -70,7 +70,7 @@ export const BankAccountModal: React.FC<BankAccountModalProps> = ({
       >
         <div className="flex items-start justify-between border-b border-[#E5E7EB] px-6 py-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F46E5]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F4F3FB] text-[#3830a3]">
               <Building2 className="h-4 w-4" />
             </div>
             <div>
@@ -86,7 +86,7 @@ export const BankAccountModal: React.FC<BankAccountModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F8F9FB]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F9FAFB]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -101,7 +101,7 @@ export const BankAccountModal: React.FC<BankAccountModalProps> = ({
               id="payout-bank"
               value={bankName}
               onChange={(e) => setBankName(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15"
+              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
             >
               {NIGERIAN_BANKS.map((bank) => (
                 <option key={bank} value={bank}>
@@ -126,7 +126,7 @@ export const BankAccountModal: React.FC<BankAccountModalProps> = ({
                 setError('');
               }}
               placeholder="0123456789"
-              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-sm text-[#111827] tabular-nums focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15"
+              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 font-mono text-sm text-[#111827] tabular-nums focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
             />
           </div>
 
@@ -143,7 +143,7 @@ export const BankAccountModal: React.FC<BankAccountModalProps> = ({
                 setError('');
               }}
               placeholder="Bunky Rabbit Ltd"
-              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15"
+              className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
             />
           </div>
 
@@ -157,13 +157,13 @@ export const BankAccountModal: React.FC<BankAccountModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F8F9FB]"
+              className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#4B5563] hover:bg-[#F9FAFB]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-medium text-white hover:bg-[#4338CA] transition-colors"
+              className="rounded-lg bg-[#3830a3] px-4 py-2 text-xs font-medium text-white hover:bg-[#2E278B] transition-colors"
             >
               Save bank account
             </button>

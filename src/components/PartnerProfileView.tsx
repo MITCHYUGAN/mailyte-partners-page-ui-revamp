@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
-import { SubmittedApplication } from './PartnerOverview';
+import { SubmittedApplication } from './ApplyToResellView';
 import { PayoutBankAccount } from './BankAccountModal';
 
 interface PartnerProfileViewProps {
@@ -37,13 +37,13 @@ export const PartnerProfileView: React.FC<PartnerProfileViewProps> = ({
               </h2>
             </div>
             {submittedApplication ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ECFDF5] px-2.5 py-1 text-xs font-semibold text-[#059669]">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#374151]">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#059669]" />
                 Submitted
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#F8F9FB] border border-[#E5E7EB] px-2.5 py-1 text-xs font-medium text-[#4B5563]">
-                <Clock className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#4B5563]">
+                <Clock className="h-3.5 w-3.5 text-[#6B7280]" />
                 Not applied yet
               </span>
             )}
@@ -67,8 +67,10 @@ export const PartnerProfileView: React.FC<PartnerProfileViewProps> = ({
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-[#6B7280]">WhatsApp</dt>
-                <dd className="font-mono font-medium text-[#111827]">
-                  {submittedApplication.whatsapp}
+                <dd className="font-medium text-[#111827] tabular-nums">
+                  {submittedApplication.whatsapp && submittedApplication.whatsapp !== '+234'
+                    ? submittedApplication.whatsapp
+                    : 'Not provided'}
                 </dd>
               </div>
             </dl>
@@ -83,7 +85,7 @@ export const PartnerProfileView: React.FC<PartnerProfileViewProps> = ({
             <button
               type="button"
               onClick={onNavigateOverview}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4F46E5] hover:text-[#4338CA]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3830a3] hover:text-[#2E278B]"
             >
               {submittedApplication ? 'View application on Overview' : 'Complete reseller application'}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -102,7 +104,7 @@ export const PartnerProfileView: React.FC<PartnerProfileViewProps> = ({
             <button
               type="button"
               onClick={onOpenBankModal}
-              className="text-xs font-semibold text-[#4F46E5] hover:text-[#4338CA]"
+              className="text-xs font-semibold text-[#3830a3] hover:text-[#2E278B]"
             >
               {bankAccount ? 'Change' : 'Add bank'}
             </button>
@@ -136,7 +138,7 @@ export const PartnerProfileView: React.FC<PartnerProfileViewProps> = ({
             <button
               type="button"
               onClick={onNavigateReferrals}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4F46E5] hover:text-[#4338CA]"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3830a3] hover:text-[#2E278B]"
             >
               Manage referrals &amp; link
               <ArrowRight className="h-3.5 w-3.5" />
