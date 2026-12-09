@@ -35,6 +35,12 @@ function buildDomainPayload(domainStr: string) {
   ];
 }
 
+function isDomainFormatValid(raw: string): boolean {
+  const cleaned = raw.trim().toLowerCase().replace(/^https?:\/\//, '');
+  if (!cleaned) return true; // optional field
+  return !cleaned.includes(' ') && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleaned);
+}
+
 const SERVICE_OPTIONS: Array<{
   id: PriceCategory;
   fromPrice: string;
@@ -53,6 +59,7 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
   onCreateCustomer,
 }) => {
   const [name, setName] = useState('');
+  const [nameTouched, setNameTouched] = useState(false);
   const [customerMode, setCustomerMode] = useState<'live' | 'test'>('live');
   const [selectedServices, setSelectedServices] = useState<PriceCategory[]>(['Mailboxes']);
   const [planIndices, setPlanIndices] = useState<Record<PriceCategory, number>>({
@@ -63,18 +70,17 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
   const [mailboxQty, setMailboxQty] = useState(5);
   const [domain, setDomain] = useState('');
   const [reference, setReference] = useState('');
-  const [formError, setFormError] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
     setName('');
+    setNameTouched(false);
     setCustomerMode('live');
     setSelectedServices(['Mailboxes']);
     setPlanIndices({ Mailboxes: 1, Sending: 0, Marketing: 0 });
     setMailboxQty(5);
     setDomain('');
     setReference('');
-    setFormError('');
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -86,7 +92,6 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
   if (!isOpen) return null;
 
   const toggleService = (service: PriceCategory) => {
-    setFormError('');
     setSelectedServices((prev) => {
       if (prev.includes(service)) {
         if (prev.length === 1) return prev;
@@ -117,33 +122,45 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
   const shortfall = Math.max(0, totalMonthlyCost - walletBalance);
   const insufficientFunds = shortfall > 0;
 
-  const submitCustomer = (options: { asTest?: boolean; instantTopUpAmount?: number }) => {
-    if (!name.trim()) {
-      setFormError('Enter your customer or company name.');
-      return;
-    }
+  const trimmedName = name.trim();
+  const domainValid = isDomainFormatValid(domain);
+  const mailboxesValid = !selectedServices.includes('Mailboxes') || mailboxQty >= 1;
+  const isFormValid =
+    trimmedName.length > 0 && selectedServices.length > 0 && mailboxesValid && domainValid;
+
+  const nameError =
+    nameTouched && trimmedName.length === 0 ? 'Enter your customer or company name.' : '';
+  const domainError = !domainValid ? 'Enter a valid domain such as adebayo-law.com.' : '';
+
+  const disabledReason =
+    trimmedName.length === 0
+      ? 'Enter a customer name above to continue.'
+      : !domainValid
+      ? 'Fix the domain format to continue.'
+      : !mailboxesValid
+      ? 'Set at least 1 mailbox.'
+      : '';
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setNameTouched(true);
+    if (!isFormValid) return;
+
+    const options =
+      customerMode === 'test'
+        ? { asTest: true }
+        : insufficientFunds
+        ? { asTest: false, instantTopUpAmount: shortfall }
+        : { asTest: false };
 
     onCreateCustomer({
-      name: name.trim(),
+      name: trimmedName,
       services: activeServicePlans,
       domains: buildDomainPayload(domain),
       reference: reference.trim(),
       asTest: options.asTest,
       instantTopUpAmount: options.instantTopUpAmount,
     });
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (customerMode === 'test') {
-      submitCustomer({ asTest: true });
-      return;
-    }
-    if (insufficientFunds) {
-      submitCustomer({ asTest: false, instantTopUpAmount: shortfall });
-      return;
-    }
-    submitCustomer({ asTest: false });
   };
 
   return (
@@ -178,21 +195,29 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
 
         <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-            {/* Customer Name */}
+            {/* Customer Name with immediate inline error */}
             <div>
-              <label htmlFor="cust-name" className="block text-xs font-semibold text-[#111827]">
-                Customer
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="cust-name" className="block text-xs font-semibold text-[#111827]">
+                  Customer <span className="text-[#DC2626]">*</span>
+                </label>
+                {nameError && (
+                  <span className="text-[12px] font-medium text-[#DC2626]">{nameError}</span>
+                )}
+              </div>
               <input
                 id="cust-name"
                 type="text"
                 value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setFormError('');
-                }}
-                placeholder="Adebayo Law"
-                className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
+                onBlur={() => setNameTouched(true)}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Adebayo Law"
+                aria-invalid={Boolean(nameError)}
+                className={`mt-1.5 w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#B5BBC4] focus:outline-none focus:ring-2 ${
+                  nameError
+                    ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+                    : 'border-[#E5E7EB] focus:border-[#3830a3] focus:ring-[#3830a3]/15'
+                }`}
               />
             </div>
 
@@ -326,7 +351,6 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
                       onChange={(e) => {
                         const val = Number(e.target.value);
                         setPlanIndices((prev) => ({ ...prev, [svc.id]: val }));
-                        setFormError('');
                       }}
                       className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-medium text-[#111827] focus:border-[#3830a3] focus:outline-none"
                     >
@@ -348,10 +372,9 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
                           min={1}
                           max={500}
                           value={mailboxQty}
-                          onChange={(e) => {
-                            setMailboxQty(Math.max(1, Number(e.target.value) || 1));
-                            setFormError('');
-                          }}
+                          onChange={(e) =>
+                            setMailboxQty(Math.max(1, Number(e.target.value) || 1))
+                          }
                           className="w-24 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-right text-xs font-medium text-[#111827] tabular-nums focus:border-[#3830a3] focus:outline-none"
                         />
                       </div>
@@ -372,9 +395,17 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
                   type="text"
                   value={domain}
                   onChange={(e) => setDomain(e.target.value)}
-                  placeholder="adebayo-law.com"
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
+                  placeholder="e.g. adebayo-law.com"
+                  aria-invalid={Boolean(domainError)}
+                  className={`mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-xs text-[#111827] placeholder:text-[#B5BBC4] focus:outline-none focus:ring-2 ${
+                    domainError
+                      ? 'border-[#DC2626] focus:border-[#DC2626] focus:ring-[#DC2626]/15'
+                      : 'border-[#E5E7EB] focus:border-[#3830a3] focus:ring-[#3830a3]/15'
+                  }`}
                 />
+                {domainError && (
+                  <p className="mt-1 text-[12px] font-medium text-[#DC2626]">{domainError}</p>
+                )}
               </div>
 
               <div>
@@ -386,8 +417,8 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
                   type="text"
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
-                  placeholder="Invoice or client ID"
-                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
+                  placeholder="e.g. INV-204"
+                  className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827] placeholder:text-[#B5BBC4] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
                 />
               </div>
             </div>
@@ -441,7 +472,8 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
                       <span className="font-semibold text-[#111827]">
                         {formatNaira(walletBalance)}
                       </span>
-                      . Pay <span className="font-semibold text-[#111827]">{formatNaira(shortfall)}</span>{' '}
+                      . Pay{' '}
+                      <span className="font-semibold text-[#111827]">{formatNaira(shortfall)}</span>{' '}
                       by card to go live now, or toggle Test customer above for ₦0.
                     </span>
                   </div>
@@ -467,41 +499,46 @@ export const AddCustomerDrawer: React.FC<AddCustomerDrawerProps> = ({
                 </div>
               )}
             </div>
-
-            {formError && (
-              <p className="rounded-lg bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#DC2626]">
-                {formError}
-              </p>
-            )}
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-[#E5E7EB] bg-white px-6 py-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]"
-            >
-              Cancel
-            </button>
+          {/* Sticky Footer with immediate validation hint + disabled CTA until valid */}
+          <div className="border-t border-[#E5E7EB] bg-white px-6 py-4 space-y-2.5">
+            {!isFormValid && (
+              <div className="flex items-center gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0 text-[#DC2626]" />
+                <span>{disabledReason}</span>
+              </div>
+            )}
 
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#3830a3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2E278B] transition-colors whitespace-nowrap"
-            >
-              {customerMode === 'test' ? (
-                'Create test customer (₦0)'
-              ) : insufficientFunds ? (
-                <>
-                  <CreditCard className="h-3.5 w-3.5" />
-                  Pay {formatNaira(shortfall)} &amp; go live
-                </>
-              ) : (
-                <>
-                  <CreditCard className="h-3.5 w-3.5" />
-                  Create &amp; go live
-                </>
-              )}
-            </button>
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                disabled={!isFormValid}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#3830a3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#2E278B] disabled:cursor-not-allowed disabled:opacity-45 transition-colors whitespace-nowrap"
+              >
+                {customerMode === 'test' ? (
+                  'Create test customer (₦0)'
+                ) : insufficientFunds ? (
+                  <>
+                    <CreditCard className="h-3.5 w-3.5" />
+                    Pay {formatNaira(shortfall)} &amp; go live
+                  </>
+                ) : (
+                  <>
+                    <CreditCard className="h-3.5 w-3.5" />
+                    Create &amp; go live
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </form>
       </div>

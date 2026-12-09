@@ -84,6 +84,7 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
   const [newServiceType, setNewServiceType] = useState<PriceCategory>('Sending');
   const [newServicePlanIdx, setNewServicePlanIdx] = useState(0);
 
+  const [confirmSuspend, setConfirmSuspend] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
 
   useEffect(() => {
@@ -324,10 +325,21 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
   };
 
   const handleToggleSuspend = () => {
-    const nextStatus = customer.status === 'Running' ? 'Suspended' : 'Running';
+    if (customer.status === 'Running') {
+      setConfirmSuspend(true);
+      return;
+    }
     onUpdateCustomer(
-      { ...customer, status: nextStatus },
-      `${customer.name} is now ${nextStatus}.`
+      { ...customer, status: 'Running' },
+      `${customer.name} resumed. Billing and mail delivery are active.`
+    );
+  };
+
+  const handleConfirmSuspend = () => {
+    setConfirmSuspend(false);
+    onUpdateCustomer(
+      { ...customer, status: 'Suspended' },
+      'Suspended. Their mail stops. Nothing is deleted.'
     );
   };
 
@@ -357,36 +369,48 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                   isTest
                     ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]'
+                    : customer.status === 'Suspended'
+                    ? 'border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]'
                     : 'border-[#E5E7EB] bg-[#F9FAFB] text-[#374151]'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    customer.status === 'Running' && (!hasDomain || anyDomainVerified)
-                      ? 'bg-[#059669]'
-                      : customer.status === 'Suspended'
+                    customer.status === 'Suspended'
                       ? 'bg-[#DC2626]'
-                      : 'bg-[#D97706]'
+                      : isTest || !hasDomain || !anyDomainVerified
+                      ? 'bg-[#D97706]'
+                      : 'bg-[#059669]'
                   }`}
                 />
                 {isTest
                   ? 'Test customer'
-                  : customer.status === 'Running' && hasDomain && !anyDomainVerified
-                  ? 'Verify DNS'
-                  : customer.status}
+                  : customer.status === 'Suspended'
+                  ? 'Suspended'
+                  : !hasDomain
+                  ? 'Needs domain'
+                  : !anyDomainVerified
+                  ? 'DNS not done'
+                  : 'Running'}
               </span>
             </div>
             <p className="mt-1 text-xs text-[#6B7280]">
-              {isTest ? 'Previewing ' : 'On '}
-              <span className="font-medium text-[#374151]">
-                {customer.services.map((s) => `${s.product} · ${s.planName}`).join(' · ')}
-              </span>
-              {!isTest && (
+              {customer.status === 'Suspended' ? (
+                'Their mail is paused and nothing is deleted.'
+              ) : (
                 <>
-                  {' '}
-                  since <span className="font-medium text-[#374151]">{customer.startedDate}</span>.
-                  Renews <span className="font-medium text-[#374151]">{customer.nextRenewal}</span>{' '}
-                  from your wallet.
+                  {isTest ? 'Previewing ' : 'On '}
+                  <span className="font-medium text-[#374151]">
+                    {customer.services.map((s) => `${s.product} · ${s.planName}`).join(' · ')}
+                  </span>
+                  {!isTest && (
+                    <>
+                      {' '}
+                      since <span className="font-medium text-[#374151]">{customer.startedDate}</span>.
+                      Renews <span className="font-medium text-[#374151]">{customer.nextRenewal}</span>{' '}
+                      from your wallet.
+                    </>
+                  )}
                 </>
               )}
             </p>
@@ -680,16 +704,20 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
           <div className="p-6 space-y-2">
             <p className="text-xs text-[#6B7280]">{isTest ? 'Live monthly cost' : 'You pay'}</p>
             <p className="text-2xl font-bold tracking-tight text-[#111827] tabular-nums">
-              {formatNaira(totalMonthly)}{' '}
+              {customer.status === 'Suspended' ? formatNaira(0) : formatNaira(totalMonthly)}{' '}
               <span className="text-xs font-normal text-[#6B7280]">a month</span>
             </p>
             <div className="space-y-0.5 text-xs text-[#6B7280] tabular-nums">
-              {customer.services.map((s) => (
-                <p key={s.product}>
-                  {customer.services.length > 1 ? `${s.product}: ` : ''}
-                  {s.quantity} × {formatNaira(s.unitPrice)}
-                </p>
-              ))}
+              {customer.status === 'Suspended' ? (
+                <p>Paused while suspended</p>
+              ) : (
+                customer.services.map((s) => (
+                  <p key={s.product}>
+                    {customer.services.length > 1 ? `${s.product}: ` : ''}
+                    {s.quantity} × {formatNaira(s.unitPrice)}
+                  </p>
+                ))
+              )}
             </div>
           </div>
 
@@ -735,22 +763,25 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
         {!hasDomain ? (
           <div className="p-6 space-y-4">
             <p className="text-xs text-[#6B7280]">
-              No domain yet. Add their domain to inspect the required DNS records.
+              No domain yet.{' '}
+              {customer.services.map((s) => s.product).join(', ')}{' '}
+              needs a domain to generate DNS records.
             </p>
             <form onSubmit={handleAddDomain} className="flex flex-wrap items-center gap-3">
               <input
                 type="text"
                 value={domainInput}
                 onChange={(e) => setDomainInput(e.target.value)}
-                placeholder="adebayo-law.com"
-                className="w-full max-w-xs rounded-lg border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
+                placeholder="e.g. adebayo-law.com"
+                className="w-full max-w-xs rounded-lg border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827] placeholder:text-[#B5BBC4] focus:border-[#3830a3] focus:outline-none focus:ring-2 focus:ring-[#3830a3]/15"
               />
               <button
                 type="submit"
+                disabled={!domainInput.trim()}
                 className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
                   domainInput.trim()
                     ? 'bg-[#3830a3] text-white hover:bg-[#2E278B]'
-                    : 'bg-[#F4F3FB] text-[#3830a3]'
+                    : 'cursor-not-allowed bg-[#F4F3FB] text-[#3830a3]/50'
                 }`}
               >
                 Add domain
@@ -790,10 +821,10 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
                         {isCheckingThisDomain
                           ? 'Checking DNS...'
                           : summary.allVerified
-                          ? 'DNS verified'
+                          ? 'DNS active'
                           : isTest
                           ? `${summary.totalCount} records ready`
-                          : `${summary.verifiedCount} of ${summary.totalCount} verified`}
+                          : `${summary.totalCount - summary.verifiedCount} records missing`}
                       </span>
                     </div>
 
@@ -930,6 +961,9 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
                                     {getRecordTitle(rec)}
                                   </span>
                                   <span className="text-xs text-[#6B7280]">· {rec.group}</span>
+                                  <span className="text-xs text-[#9CA3AF]">
+                                    · {rec.group === 'Mail apps' || rec.type === 'SRV' ? 'Optional (mail apps)' : 'Required'} · TTL 3600
+                                  </span>
                                 </div>
 
                                 {isCheckingThisDomain ? (
@@ -945,7 +979,7 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
                                 ) : (
                                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B45309]">
                                     <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-                                    {isTest ? 'Test preview' : 'Pending'}
+                                    {isTest ? 'Test preview' : 'Missing'}
                                   </span>
                                 )}
                               </div>
@@ -1048,8 +1082,8 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
                     type="text"
                     value={domainInput}
                     onChange={(e) => setDomainInput(e.target.value)}
-                    placeholder="adebayo-law.com"
-                    className="w-full max-w-xs rounded-lg border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3830a3] focus:outline-none"
+                    placeholder="e.g. adebayo-law.com"
+                    className="w-full max-w-xs rounded-lg border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827] placeholder:text-[#B5BBC4] focus:border-[#3830a3] focus:outline-none"
                     autoFocus
                   />
                   <button
@@ -1286,6 +1320,47 @@ export const CustomerDetailView: React.FC<CustomerDetailViewProps> = ({
           </button>
         )}
       </section>
+
+      {/* Suspend Customer Confirmation Modal */}
+      {confirmSuspend && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/40 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="suspend-customer-title"
+          onClick={() => setConfirmSuspend(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <h2 id="suspend-customer-title" className="text-base font-semibold text-[#111827]">
+                Suspend {customer.name}?
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">
+                Their mail stops. Nothing is deleted. Billing pauses until you resume them.
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmSuspend(false)}
+                className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-medium text-[#111827] hover:bg-[#F9FAFB]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmSuspend}
+                className="rounded-lg bg-[#DC2626] px-4 py-2 text-xs font-semibold text-white hover:bg-[#B91C1C]"
+              >
+                Suspend
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

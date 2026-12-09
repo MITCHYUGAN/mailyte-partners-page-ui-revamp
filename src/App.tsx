@@ -797,6 +797,7 @@ export default function App() {
               bankAccount={bankAccount}
               onOpenBankModal={() => setBankModalOpen(true)}
               onBackToOverview={() => handleSelectTab('overview')}
+              onShowToast={showToast}
             />
           )}
 
@@ -852,6 +853,10 @@ export default function App() {
         onSave={(account) => {
           setBankAccount(account);
           showToast(`Payout bank saved: ${account.bankName} (${account.accountNumber}).`);
+        }}
+        onRemove={() => {
+          setBankAccount(null);
+          showToast('Payout bank account removed.');
         }}
       />
 

@@ -19,6 +19,8 @@ interface CustomersViewProps {
   onOpenBillingGuide: () => void;
 }
 
+type CustomerFilter = 'All' | PriceCategory | 'Suspended';
+
 export const CustomersView: React.FC<CustomersViewProps> = ({
   customers,
   walletBalance,
@@ -29,7 +31,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
   onOpenBillingGuide,
 }) => {
   const [query, setQuery] = useState('');
-  const [serviceFilter, setServiceFilter] = useState<'All' | PriceCategory>(initialFilter);
+  const [serviceFilter, setServiceFilter] = useState<CustomerFilter>(initialFilter);
 
   useEffect(() => {
     setServiceFilter(initialFilter);
@@ -41,6 +43,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
       Mailboxes: customers.filter((c) => c.services.some((s) => s.product === 'Mailboxes')).length,
       Sending: customers.filter((c) => c.services.some((s) => s.product === 'Sending')).length,
       Marketing: customers.filter((c) => c.services.some((s) => s.product === 'Marketing')).length,
+      Suspended: customers.filter((c) => c.status === 'Suspended').length,
     }),
     [customers]
   );
@@ -49,7 +52,11 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     const q = query.trim().toLowerCase();
     return customers.filter((c) => {
       const matchesService =
-        serviceFilter === 'All' || c.services.some((s) => s.product === serviceFilter);
+        serviceFilter === 'All'
+          ? true
+          : serviceFilter === 'Suspended'
+          ? c.status === 'Suspended'
+          : c.services.some((s) => s.product === serviceFilter);
       if (!matchesService) return false;
       if (!q) return true;
       return (
@@ -57,8 +64,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         c.reference.toLowerCase().includes(q) ||
         c.domains.some((d) => d.domain.toLowerCase().includes(q)) ||
         c.services.some(
-          (s) =>
-            s.product.toLowerCase().includes(q) || s.planName.toLowerCase().includes(q)
+          (s) => s.product.toLowerCase().includes(q) || s.planName.toLowerCase().includes(q)
         )
       );
     });
@@ -68,6 +74,49 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
     .filter((c) => c.status === 'Running')
     .reduce((sum, c) => sum + getCustomerMonthlyCost(c), 0);
 
+  const getCustomerStatusDisplay = (c: PartnerCustomer) => {
+    const primaryDomain = c.domains[0];
+    const domainSummary = primaryDomain ? getDomainSummary(primaryDomain) : null;
+
+    if (c.status === 'Test') {
+      return { label: 'Test customer', dot: 'bg-[#D97706]' };
+    }
+    if (c.status === 'Suspended') {
+      return { label: 'Suspended', dot: 'bg-[#DC2626]' };
+    }
+    if (!primaryDomain) {
+      return { label: 'Needs domain', dot: 'bg-[#D97706]' };
+    }
+    if (!domainSummary?.allVerified) {
+      return { label: 'DNS not done', dot: 'bg-[#D97706]' };
+    }
+    return { label: 'Running', dot: 'bg-[#059669]' };
+  };
+
+  const suspendedCount = counts.Suspended;
+  const needsDomainCount = customers.filter(
+    (c) => c.status === 'Running' && c.domains.length === 0
+  ).length;
+  const dnsNotDoneCount = customers.filter(
+    (c) => c.status === 'Running' && c.domains.length > 0 && !getDomainSummary(c.domains[0]).allVerified
+  ).length;
+  const testCount = customers.filter((c) => c.status === 'Test').length;
+
+  const statusSummaryLine = (() => {
+    if (customers.length === 0) return '';
+    if (suspendedCount > 0) {
+      return `${suspendedCount} ${suspendedCount === 1 ? 'customer is' : 'customers are'} suspended. Mail is paused until resumed.`;
+    }
+    if (needsDomainCount > 0 || dnsNotDoneCount > 0) {
+      const pendingSetup = needsDomainCount + dnsNotDoneCount;
+      return `${pendingSetup} ${pendingSetup === 1 ? 'customer needs' : 'customers need'} domain or DNS setup.`;
+    }
+    if (testCount > 0) {
+      return `${testCount} ${testCount === 1 ? 'test customer' : 'test customers'} in ₦0 preview.`;
+    }
+    return 'Every customer is running.';
+  })();
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -75,15 +124,31 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Customers</h1>
           <p className="mt-1 text-sm text-[#6B7280] tabular-nums">
-            Each customer gets their own Mailyte space billed from your Naira wallet (
-            <button
-              type="button"
-              onClick={onGoToWallet}
-              className="font-medium text-[#3830a3] hover:underline"
-            >
-              {formatNaira(walletBalance)} balance
-            </button>
-            {customers.length > 0 && ` · ${formatNaira(totalMonthlyRenewals)}/mo renewals`}).
+            {customers.length > 0 ? (
+              <>
+                <span className="font-medium text-[#111827]">{statusSummaryLine}</span> Wallet:{' '}
+                <button
+                  type="button"
+                  onClick={onGoToWallet}
+                  className="font-medium text-[#3830a3] hover:underline"
+                >
+                  {formatNaira(walletBalance)}
+                </button>
+                {` · ${formatNaira(totalMonthlyRenewals)}/mo renewals.`}
+              </>
+            ) : (
+              <>
+                Each customer gets their own Mailyte space billed from your Naira wallet (
+                <button
+                  type="button"
+                  onClick={onGoToWallet}
+                  className="font-medium text-[#3830a3] hover:underline"
+                >
+                  {formatNaira(walletBalance)} balance
+                </button>
+                ).
+              </>
+            )}
           </p>
         </div>
 
@@ -131,26 +196,43 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
         </section>
       ) : (
         <div className="space-y-4">
-          {/* Segmented Service Bar + Search matching Mailyte Customers screenshot */}
+          {/* Filter Bar matching Mailyte Customers + Suspended pill */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="inline-flex flex-wrap items-center gap-1 self-start rounded-lg border border-[#E5E7EB] bg-[#F3F4F6] p-1">
-              {(['All', 'Mailboxes', 'Sending', 'Marketing'] as const).map((tab) => {
-                const active = serviceFilter === tab;
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setServiceFilter(tab)}
-                    className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
-                      active
-                        ? 'bg-[#F4F3FB] text-[#3830a3] font-semibold'
-                        : 'text-[#6B7280] hover:text-[#111827]'
-                    }`}
-                  >
-                    {tab} {counts[tab]}
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F3F4F6] p-1">
+                {(['All', 'Mailboxes', 'Sending', 'Marketing'] as const).map((tab) => {
+                  const active = serviceFilter === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setServiceFilter(tab)}
+                      className={`rounded-md px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                        active
+                          ? 'bg-[#F4F3FB] text-[#3830a3] font-semibold'
+                          : 'text-[#6B7280] hover:text-[#111827]'
+                      }`}
+                    >
+                      {tab} {counts[tab]}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setServiceFilter((prev) => (prev === 'Suspended' ? 'All' : 'Suspended'))
+                }
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap tabular-nums ${
+                  serviceFilter === 'Suspended'
+                    ? 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]'
+                    : 'border-[#E5E7EB] bg-white text-[#4B5563] hover:bg-[#F9FAFB]'
+                }`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
+                Suspended {counts.Suspended}
+              </button>
             </div>
 
             <div className="relative w-full sm:w-64">
@@ -159,7 +241,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search customer, domain..."
+                placeholder="Search customers"
                 className="w-full rounded-lg border border-[#E5E7EB] bg-white py-1.5 pl-9 pr-3 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#3830a3] focus:outline-none"
               />
             </div>
@@ -185,7 +267,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                   {filtered.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-6 py-8 text-center text-xs text-[#6B7280]">
-                        No customers match this search or service filter.
+                        No customers match this search or filter.
                       </td>
                     </tr>
                   ) : (
@@ -207,6 +289,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                           : firstProduct === 'Sending'
                           ? 'bg-[#2563EB]'
                           : 'bg-[#DC2626]';
+                      const statusInfo = getCustomerStatusDisplay(c);
 
                       return (
                         <tr
@@ -240,7 +323,7 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                                 </div>
                               </div>
                             ) : (
-                              <span className="text-[#6B7280]">{c.services[0]?.planName}</span>
+                              <span className="text-[#6B7280]">1 plan</span>
                             )}
                           </td>
                           <td className="px-3 py-4">
@@ -266,27 +349,12 @@ export const CustomersView: React.FC<CustomersViewProps> = ({
                             )}
                           </td>
                           <td className="px-3 py-4 text-right font-semibold text-[#111827] tabular-nums">
-                            {formatNaira(monthly)}/mo
+                            {c.status === 'Suspended' ? formatNaira(0) : `${formatNaira(monthly)}/mo`}
                           </td>
                           <td className="py-4 pl-3 pr-6 text-right">
                             <span className="inline-flex items-center gap-1.5 font-medium text-[#111827]">
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${
-                                  c.status === 'Running' && domainSummary?.allVerified
-                                    ? 'bg-[#059669]'
-                                    : c.status === 'Suspended'
-                                    ? 'bg-[#DC2626]'
-                                    : 'bg-[#D97706]'
-                                }`}
-                              />
-                              <span>
-                                {c.status === 'Test'
-                                  ? 'Test customer'
-                                  : c.status === 'Running' &&
-                                    (!primaryDomain || !domainSummary?.allVerified)
-                                  ? 'Verify DNS'
-                                  : c.status}
-                              </span>
+                              <span className={`h-1.5 w-1.5 rounded-full ${statusInfo.dot}`} />
+                              <span>{statusInfo.label}</span>
                               <ArrowRight className="h-3.5 w-3.5 text-[#9CA3AF]" />
                             </span>
                           </td>
